@@ -223,7 +223,6 @@ FMAudit/
 - Audit photos are stored in `FMAudit/media/` which is gitignored (large binary files, backed up separately on the NAS).
 - The SQLite database (`db.sqlite3`) is gitignored. For a new deployment run `migrate` and optionally `seed_sample_data`.
 - `DJANGO_DEBUG=False` **must** be set in any internet-facing deployment along with a strong `DJANGO_SECRET_KEY`.
-- `gptanalyse.py` is a non-functional stub for a future AI integration (see Future Plans).
 
 ---
 

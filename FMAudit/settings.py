@@ -39,8 +39,10 @@ _raw_csrf = os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://127.0.0.1')
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _raw_csrf.split(',') if o.strip()]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SECURE = True
+# Only enforce secure cookies when not in debug mode.
+# Setting these to True on plain HTTP (local dev) silently drops all cookies.
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
 
 # ---------------------------------------------------------------------------
 # Application definition
