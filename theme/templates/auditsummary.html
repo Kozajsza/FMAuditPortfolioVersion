@@ -1,0 +1,802 @@
+{% load static tailwind_tags %}
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+    <title>Waste Audit Report</title>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta http-equiv="X-UA-Compatible" content="ie=edge">
+		{% tailwind_css %}
+        <style>
+            /* Set the size of the body to A4 */
+            @page {
+                size: A4 horizontal;
+                margin: 2cm;
+            }
+
+            @font-face {
+            font-family: 'Larsseit';
+            src: url('{% static "fonts/Larsseit Font - Web/Larsseit Font - Web/larsseit-regular.woff" %}');
+            font-weight: 400; /* Regular weight */
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Larsseit';
+            src: url('{% static "fonts/Larsseit Font - Web/Larsseit Font - Web/larsseit-bold.woff" %}');
+            font-weight: 700; /* Bold weight */
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Larsseit';
+            src: url('{% static "fonts/Larsseit Font - Web/Larsseit Font - Web/larsseit-medium.woff" %}');
+            font-weight: 500; /* Medium weight */
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Larsseit';
+            src: url('{% static "fonts/Larsseit Font - Web/Larsseit Font - Web/larsseit-light.woff" %}');
+            font-weight: 300; /* Light weight */
+            font-style: normal;
+        }
+
+
+@media print {
+    img {
+        image-rendering: optimizeQuality; /* Use lower rendering quality for print */
+
+        
+    }}
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: 'Larsseit', sans-serif;
+            }
+            
+            .page-container {
+                min-height: 210mm; /* A4 width */
+                width: 297mm; /* A4 height */
+                padding: 5mm; /* Optional: set padding */
+                margin: auto; /* Center the page content */
+            }
+            
+            .containerdiv {
+                min-height: 210mm; /* A4 width */
+                width: 297mm; /* A4 height */
+                break-after: always; /* this ensures that each container is printed on a separate page */
+                padding: 5mm; /* Optional: set padding */
+                break-inside: avoid;
+                page-break-inside: avoid; /* for older browsers */
+                
+            }
+        .page-break {
+            break-after: always;
+            page-break-after: always; /* For older browsers */
+            }
+        
+            .summary-section {
+            page-break-inside: avoid; /* Avoid breaking this div over pages */
+            overflow: hidden; /* This ensures the content does not spill outside */
+            }
+
+        .darkblue{
+            background-color: #112b62;
+        }
+
+        .yellowgw{
+            background-color: #F0E15D;
+        }
+
+        .offwhite{
+            background-color: #f2f3f6;
+        }
+
+        .lightgreen{
+            background-color: #aae6e6;
+        }
+
+
+        .subheading{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 700; /* This will use the bold version */
+            font-size: 13pt;
+            color: #009b9b;
+        }
+
+        .heading{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 500; /* This will use the bold version */
+            font-size: 24pt;
+            color: #1b1d2b;
+        }
+
+        .headingsm{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 500; /* This will use the bold version */
+            font-size: 18pt;
+            color: #1b1d2b;
+        }
+
+        .largeheading{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 500; /* This will use the bold version */
+            font-size: 48pt;
+            color: #1b1d2b;
+        }
+
+        .largestheading{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 500; /* This will use the bold version */
+            font-size: 80pt;
+            color: #1b1d2b;
+        }
+
+        .paragraph{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 300; /* This will use the bold version */
+            font-size: 14pt;
+            color: #1b1d2b;
+        }
+        .paragraphvs{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 300; /* This will use the bold version */
+            font-size: 11pt;
+            color: #1b1d2b;
+        }
+
+        .paragraphvswhite{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 300; /* This will use the bold version */
+            font-size: 11pt;
+            color: #f2f3f6;;
+        }
+
+        .link{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 300; /* This will use the bold version */
+            font-size: 13pt;
+            color: #009b9b;
+        }
+
+        .paragraphwhite{
+            font-family: 'Larsseit', sans-serif;
+            font-weight: 300; /* This will use the bold version */
+            font-size: 14pt;
+            color: #f2f3f6;
+        }
+
+        .custom-text {
+            font-weight: 500;
+            color: #009b9b;
+        }
+        
+        @media print {
+    .page-container {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .page-break {
+      page-break-before: always;
+      break-before: always;
+    }
+  }
+
+  .page-container {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .page-break {
+    page-break-before: always;
+    break-before: always;
+  }
+
+        </style>
+
+      
+
+
+	</head>
+
+
+    <body class="offwhite">
+        <div class="page-container">
+           <div class = "mt-10 ml-4">
+            <a href="{% url 'home' %}"><h2 class="headingsm ml-4 custom-text">Waste Audit Tool</h2></a>
+            <h1 class="largestheading ml-4">Waste Audit</h1>
+            <p class="paragraph ml-10">This report covers waste collected from
+                <span class="custom-text">{{audit.customer}}</span>.
+                It provides a detailed contamination breakdown by waste stream and material type.</p>
+                
+
+
+            <p class="paragraph ml-10 mt-20">Auditor:
+                <span class="custom-text">{{ audit.auditor }}</span>
+             &mdash; audit performed on {{audit.date}}.</p>
+           </div>
+        
+            </div>
+
+            </div>
+        
+
+        <div class="containerdiv flex">
+            <div class = "w-2/3">
+            <div class="mt-8 darkblue p-4 w-full rounded-lg">
+                <p class = "paragraphwhite">Waste Audit Overview</p>
+            </div>
+            <div class = "mt-4 ml-8">
+                <div class = "lightgreen p-1 pl-3 rounded-lg">
+                    <p class="paragraph">All collected waste weighted {{cumulative_total_weight|divide:"1000"|floatformat:2}} kilograms.</p>
+
+                </div>
+
+                {% for container_type, count in container_counts.items %}
+
+                <div class=" mt-4 lightgreen p-1 pl-3 rounded-lg">
+                <p class="paragraph">{{ count }} {{ container_type }}s were collected and audited.</p>
+                </div>
+
+                {% endfor %}
+                {% for container_stream, count in stream_counts.items %}
+                {% if count > 0  %}
+                {% if container_stream == 'GW'  %}
+                <div class="w-2/3 mt-2 ml-8 yellowgw  p-1 pl-3 rounded-lg">
+                <p id="{{ container_stream }}" class="paragraph">{{ count }}x General Waste</p>
+                <p class="paragraphvs mt-2 ml-2"> {{cumulative_total_gw_weight|divide:"1000"|floatformat:2}} kilograms of waste collected via general waste service.  </p>
+                <p class="paragraphvs mt-2 ml-2">{{gw_recycling_potential|floatformat:2}}% was recyclable.</p>
+                </div>
+                {% else %}
+                <div class="w-2/3 mt-2 ml-8 lightgreen p-1 pl-3 rounded-lg">
+                    <p id="{{ container_stream }}" class="paragraph">{{ count }}x {{ container_stream }}</p>
+                    </div>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+
+                <div class = "mt-4 lightgreen p-1 pl-3 rounded-lg">
+                    <p class="paragraph">{{cumulative_total_weight_exgw|divide:"1000"|floatformat:2}} kilograms were collected using our recycling services eg. DMR. </p>
+                    <p class="paragraphvs mt-2 ml-2"> Contamination was  {{overall_contamination_percentage|floatformat:2}}% of your recycling services ({{cumulative_contaminated_weight|divide:"1000"|floatformat:2}} kgs).</p>
+                    <p class="paragraphvs mt-2 ml-2"> Contamination means misused recycling bag. For example putting glass in a DMR bag. Check our detailed bag audits below for examples. </p>
+                </div>
+
+
+        
+                {% if overall_contamination_percentage > 0 and overall_contamination_percentage <= 20 %}
+                <div class="mt-4 bg-green-300 p-1 pl-3 rounded-lg">
+                    <p class="paragraph">Your overall contamination is low!</p>
+                </div>
+                {% elif overall_contamination_percentage > 25 and overall_contamination_percentage <= 40 %}
+                <div class="mt-4 bg-yellow-300 p-1 pl-3 rounded-lg">
+                    <p class="paragraph">Your overall contamination is medium.</p>
+                </div>
+                {% elif overall_contamination_percentage > 40 %}
+                <div class="mt-4 bg-red-500 p-1 pl-3 rounded-lg">
+                    <p class="paragraph">Your overall contamination is high!</p>
+                </div>
+                {% endif %}
+
+            </div>
+
+
+
+            </div>
+        
+            <div class = "mt-4 ml-8 w-1/3"> 
+
+                    <!-- Waste Breakdown by Type Chart -->
+                    <div>
+                        <div class="bg-white rounded-lg overflow-hidden shadow p-4 md:p-6">
+                            <h5 class="headingsm mb-2 text-center">Waste Breakdown by Type</h5>
+                            <div id="type-chart"></div>
+                        </div>
+                    </div>
+
+            </div>
+        </div>
+            
+            
+        
+        <div class="page-container">
+            <div class="mt-8 darkblue p-4 w-1/2 rounded-lg">
+                <p class = "paragraphwhite">Improvement Recommendations</p>
+            </div>
+
+            <div class = "flex mt-5">
+
+
+                <div class="flex w-full">
+
+                
+                    <!-- Current Contamination Chart -->
+                    <div class="w-1/2 px-3 ">
+                        <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                            <h5 class="headingsm mb-2 text-center">Current Recycling Rate</h5>
+                            <div id="contamination-chart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Predicted Contamination Chart -->
+                    <div class="w-1/2 px-3 ">
+                        <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                            <h5 class="headingsm mb-2 text-center"> Potential Recycling Rate</h5>
+                            <div id="potential-chart"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                  
+                    
+             </div></div>
+             {% if has_gw_containers %}
+             <div class="page-container">
+                <div class="mt-8 darkblue p-4 w-1/2 rounded-lg">
+                    <p class = "paragraphwhite">General Waste Detailed Breakdown</p>
+                </div>
+                <div class = "flex mt-5">
+                <div class="flex w-full">
+                <div class="w-1/2 px-3 ">
+                    <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                        <h5 class="headingsm mb-2 text-center"> General Waste Recycling Potential</h5>
+                    <div id="gw-recycling-potential-chart"></div> <!-- New Chart ID -->
+                </div></div>
+
+                <div class="w-1/2 px-3 ">
+                    <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                        <h5 class="headingsm mb-2 text-center"> General Waste Recyclables Breakdown</h5>
+                    <div id="correct-outputs-chart"></div> <!-- New Chart ID -->
+                </div></div>
+            </div></div></div>{% endif %}
+
+
+{% if has_dmr_containers %}
+<!-- DMR Containers Section Including Charts -->
+<div class="page-container">
+    <div class="mt-8 darkblue p-4 w-1/2 rounded-lg">
+        <p class="paragraphwhite">DMR Waste Breakdown</p>
+    </div>
+    <div class="flex mt-5">
+        <div class="w-1/2 px-3">
+            <!-- DMR Correct/All Chart -->
+            <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                <h5 class="headingsm mb-2 text-center">DMR Recycling Efficiency</h5>
+                <div id="dmr-recycling-efficiency-chart"></div>
+            </div>
+        </div>
+        <div class="w-1/2 px-3">
+            <!-- DMR Breakdown of Contamination Chart -->
+            <div class="bg-white rounded-lg h-full shadow p-4 md:p-6">
+                <h5 class="headingsm mb-2 text-center">DMR Contamination Breakdown</h5>
+                <div id="dmr-contamination-chart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+            </div>
+
+
+
+
+        </div>
+            {% for container_data in containers_outputs %}
+            {% if container_data.container.displayed %}
+            {% if container_data.container.container_stream == 'GW' %}
+            <div class="page-container">
+
+                <div class = "flex">
+                    <div class = "w-1/2">
+                <div class="mt-8 darkblue p-4 rounded-lg flex">
+                    <div class = "offwhite rounded-lg mr-8 pt-4">
+                        <img src="{% static 'images/'|add:container_data.container.container_type|add:'.png' %}" alt="{{ choice.choice_label }}" class="w-24"/>
+
+                    </div>
+                    <div>
+                        <p class="paragraphwhite">Detailed {{ container_data.container.container_type }} audit</p>
+                        <p class="paragraphwhite">Stream: General Waste</p>
+                        <p class="paragraphwhite">Weight: {{ container_data.container.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    </div>
+                    
+                </div>
+        
+        
+                <!-- Display correct outputs -->
+                <div class="mt-4 bg-yellow-200 p-1 pl-3 rounded-lg w-2/3">
+                    <p class="paragraph mb-3">Recyclables:</p>
+                    {% for output in container_data.correctoutput %}
+                        <p class="paragraph ml-8 text-sm mb-1">{{ output.type }} - {{ output.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    {% endfor %}
+                </div>
+                {% for output in container_data.contaminatedoutput %}
+                {% if output.type == 'Haz Waste' %}
+                <div class="mt-4 bg-black p-1 pl-3 rounded-lg w-2/3">
+                    
+                    <p class="paragraphwhite mb-3">Special Service Required:</p>
+                        
+                    <p class="paragraphwhite ml-8 text-sm mb-1">*{{ output.type }} - {{ output.weight|divide:"1000"|floatformat:2 }} kg</p>
+                </div>
+                {% else %}
+                    <div class="mt-4 bg-red-300 p-1 pl-3 rounded-lg w-2/3">
+                    
+                        <p class="paragraph mb-3">Non-Recyclable:</p>
+                            
+                        <p class="paragraph ml-8 text-sm mb-1">*{{ output.type }} - {{ output.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+
+                    
+
+        
+
+        
+                <!-- Display contamination percentage for the container -->
+                <div class="mt-4 lightgreen p-2 pl-3 rounded-lg">
+                    {% load mathfilters %}
+                    <p class="paragraph">{{ 100|sub:container_data.contamination_percent|floatformat:2 }}% of this {{ container_data.container.weight|divide:"1000"|floatformat:2 }} kilograms {{ container_data.container.container_type }} could be recycled.</p>
+                    <p class = "paragraphvs mt-1"> Review the detailed breakdown below to identify opportunities to reduce general waste through targeted recycling.</p>
+                </div>
+            </div>
+            <div class = " p-8 w-1/2">
+                <div class="flex flex-wrap overflow-hidden">
+                    <!-- Container photo -->
+                    {% if container_data.container.photo %}
+                    <img src="{{ container_data.container.photo_thumbnail.url }}" alt="Container Photo" class="w-2/3 rounded-lg m-2">
+                        {% endif %}
+                        
+                        {% if container_data.container.photo2 %}
+                            <img src="{{ container_data.container.photo2_thumbnail.url }}" alt="Container Photo2" class="w-2/3 rounded-lg m-2">
+                        {% endif %}
+                
+                
+            </div>
+        </div>
+                    
+            </div>
+
+
+            </div>
+            {% else %}
+
+            <!-- First Page for each container -->
+            <div class="page-container">
+                <div class = "flex">
+                    <div class = "w-1/2">
+                <div class="mt-8 darkblue p-4 rounded-lg flex">
+                    <div class = "offwhite rounded-lg mr-8 pt-4">
+                        <img src="{% static 'images/'|add:container_data.container.container_type|add:'.png' %}" alt="{{ choice.choice_label }}" class="w-24"/>
+
+                    </div>
+                    <div>
+                        <p class="paragraphwhite">Detailed {{ container_data.container.container_type }} audit</p>
+                        <p class="paragraphwhite">Stream: {{ container_data.container.container_stream }}</p>
+                        <p class="paragraphwhite">Weight: {{ container_data.container.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    </div>
+                    
+                </div>
+        
+        
+                <!-- Display correct outputs -->
+                <div class="mt-4 lightgreen p-1 pl-3 rounded-lg w-2/3">
+                    <p class="paragraph mb-3">Correct:</p>
+                    {% for output in container_data.correctoutput %}
+                        <p class="paragraph ml-8 text-sm mb-1">{{ output.type }} - {{ output.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    {% endfor %}
+                </div>
+        
+                <!-- Display contaminated outputs (marked red) -->
+                <div class="mt-4 bg-red-300 p-1 pl-3 rounded-lg w-2/3">
+                    <p class="paragraph mb-3">Contaminations:</p>
+                    {% for output in container_data.contaminatedoutput %}
+                        <p class="paragraph ml-8 text-sm mb-1">*{{ output.type }} - {{ output.weight|divide:"1000"|floatformat:2 }} kg</p>
+                    {% endfor %}
+                </div>
+        
+                <!-- Display contamination percentage for the container -->
+                <div class="mt-4 lightgreen p-1 pl-3 rounded-lg">
+                    <p class="paragraph">Contamination: {{ container_data.contamination_weight|divide:"1000"|floatformat:2 }} kg ({{ container_data.contamination_percent|floatformat:2 }}%)</p>
+
+                </div>
+            </div>
+            <div class = " p-8 w-1/2">
+                <div class="flex flex-wrap overflow-hidden">
+                    <!-- Container photo -->
+                    {% if container_data.container.photo %}
+                    <img src="{{ container_data.container.photo.url }}" alt="Container Photo" class="w-2/3 rounded-lg m-2">
+                    {% endif %}
+        
+                    {% if container_data.container.photo2 %}
+                    <img src="{{ container_data.container.photo2.url }}" alt="Container Photo2" class="w-2/3 rounded-lg m-2 ">
+                    {% endif %}
+                
+                
+            </div>
+        </div>
+                    
+            </div>
+
+</div>{% endif %}{% endif %}{% endfor %}
+
+
+<div class="page-container">
+
+    <div class="mt-8 darkblue p-4 w-1/2 rounded-lg">
+        <p class = "paragraphwhite">Waste Streams Breakdown and Recommendations</p>
+    </div>
+    <div class = "mt-4 ml-8">
+        {% for summary in output_summary %}
+        <div id="{{ summary.type|lower|cut:"" }}" class="summary-section">
+
+            <div>
+            <p class="paragraph w-3/4 lightgreen p-1 pl-3 rounded-lg mt-4"> There was a total of {{ summary.weight|divide:"1000"|floatformat:2 }} kilograms of {{ summary.type }}.</p>
+            </div>
+            <div class="recommendation ml-4 bg-white w-2/3 mb-2 rounded-br-lg rounded-bl-lg p-2 shadow-lg" data-type="{{ summary.type|lower|cut:" " }}">
+                <p class="paragraphvs ml-4">example text</p>
+                <!-- More content can be dynamically added here based on the switch statement in JS -->
+            </div>
+        </div>
+        {% endfor %}
+    </div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.0.0/flowbite.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+
+<script>
+    function updateRecommendationContent() {
+        // Find all recommendation divs with the data-type attribute
+        document.querySelectorAll('.recommendation').forEach(div => {
+            let dataType = div.getAttribute('data-type');
+    
+            // Start with an empty string and append HTML based on the switch statement
+            let newHtml = '';
+    
+            switch(dataType) {
+                case 'paper':
+                    newHtml += '<p class="paragraphvs ml-4">Paper should be collected separately: white &amp; coloured office paper, paper waste and envelopes all qualify.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Avoid food packaging, cardboard, tissues and kitchen roll in your paper stream.</p>';
+                    break;
+
+                case 'cardboard':
+                    newHtml += '<p class="paragraphvs ml-4">Cardboard boxes and flat-packed sheets should go into a dedicated cardboard stream.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Avoid mixing in wood, paper or other materials.</p>';
+                    break;
+
+                case 'papercups':
+                    newHtml += '<p class="paragraphvs ml-4">Paper cups require a dedicated collection — they cannot go in general paper recycling.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Keep lids, napkins, stirrers and compostable cutlery separate.</p>';
+                    break;
+
+                case 'cans':
+                    newHtml += '<p class="paragraphvs ml-4">Aluminium cans can be placed in a dry mixed recycling (DMR) or single-stream bag.</p>';
+                    break;
+
+                case 'flexibleplastics':
+                    newHtml += '<p class="paragraphvs ml-4">Use a dedicated flexible plastics stream for cling film, carrier bags, pouches, bubble wrap and poly bags.</p>';
+                    break;
+
+                case 'foodorcoffee':
+                    newHtml += '<p class="paragraphvs ml-4">Food waste should go into a dedicated organic/food waste collection.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Coffee grounds can often be collected separately for composting.</p>';
+                    break;
+
+                case 'pet':
+                    newHtml += '<p class="paragraphvs ml-4">PET (single-use plastics) includes plastic bottles, empty cleaning product containers, and plastic cups.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Use a dedicated single-use plastics stream or DMR bag.</p>';
+                    break;
+
+                case 'glass':
+                    newHtml += '<p class="paragraphvs ml-4">Glass bottles and jars should go into a dedicated glass collection.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Avoid broken glass and drinking glasses in the stream.</p>';
+                    break;
+
+                case 'beveragecartons':
+                    newHtml += '<p class="paragraphvs ml-4">Beverage cartons (Tetra Pak — drink cartons, juice, milk) need a separate carton collection.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Keep them separate from cardboard boxes.</p>';
+                    break;
+
+                case 'compostablepackaging':
+                    newHtml += '<p class="paragraphvs ml-4">Compostable packaging and cutlery require a dedicated compostable stream — they cannot go in general recycling.</p>';
+                    break;
+
+                case 'textiles':
+                    newHtml += '<p class="paragraphvs ml-4">Textiles can be recycled via a clothing/textile collection. Suitable for clothing, bags and accessories.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Avoid towels, duvets or heavily soiled items.</p>';
+                    break;
+
+                case 'coathangers':
+                    newHtml += '<p class="paragraphvs ml-4">Both metal and plastic coat hangers can be recycled via a dedicated hangers collection.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Keep wooden hangers and plastic covers separate.</p>';
+                    break;
+
+                case 'hazwaste':
+                    newHtml += '<p class="paragraphvs ml-4">Hazardous waste requires specialist handling.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">This includes electronics, light bulbs, batteries and toxic chemicals — consult your waste management provider for compliant disposal routes.</p>';
+                    break;
+
+                case 'papertowels':
+                    newHtml += '<p class="paragraphvs ml-4">Paper towels can be collected via a dedicated paper-towel or hand-towel recycling stream.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Keep food packaging, cardboard, tissues and kitchen roll out of this stream.</p>';
+                    break;
+
+                case 'otherwaste':
+                    newHtml += '<p class="paragraphvs ml-4">Other Waste represents contaminated or unrecyclable material.</p>';
+                    newHtml += '<p class="paragraphvs ml-4 mt-2">Review the detailed breakdown above to identify opportunities to reduce this category.</p>';
+                    break;
+
+
+                default:
+                    newHtml += '<p>Some default text for unspecified types</p>';
+            }
+    
+            // Set the innerHTML of the div based on the newHtml string
+            div.innerHTML = newHtml;
+        });
+    }
+    
+    // Example of calling the function - you might want to call this differently depending on your application's logic
+    updateRecommendationContent();
+    </script>
+    
+
+
+
+    <script>
+        // Function to check if data is ready before rendering charts
+        function renderChartWhenDataIsReady(chartId, chartOptions, dataCheckCallback, retries = 10, delay = 500) {
+            let attempts = 0;
+            const interval = setInterval(() => {
+                if (dataCheckCallback()) {
+                    const chart = new ApexCharts(document.getElementById(chartId), chartOptions);
+                    chart.render().catch((err) => console.error(`Failed to render chart ${chartId}:`, err));
+                    clearInterval(interval);
+                } else if (attempts >= retries) {
+                    console.error(`Chart ${chartId} failed to render after ${retries} attempts.`);
+                    clearInterval(interval);
+                }
+                attempts++;
+            }, delay);
+        }
+    
+        // Function to assign colors to each waste type
+        const getColorForWasteType = (type) => {
+            switch (type.toLowerCase()) {
+                case 'haz waste': return '#009b9b'; // Turquoise
+                case 'other waste': return '#1b1d2b'; // Dark Blue
+                case 'cardboard': return '#11A9F0'; // Blue
+                case 'paper cups': return '#3A574D'; // Dark Green
+                default: return `#${Math.floor(Math.random() * 16777215).toString(16)}`; // Random color
+            }
+        };
+    
+        // General Chart Options Generator
+        const getChartOptions = (labels, series, colors) => ({
+            series: series,
+            colors: colors,
+            chart: {
+                height: 420,
+                type: 'pie',
+            },
+            labels: labels,
+            legend: {
+                position: 'bottom',
+                fontFamily: 'Inter, sans-serif',
+            },
+            responsive: [{
+                breakpoint: 480,
+                options: {
+                    chart: { width: 200 },
+                    legend: { position: 'bottom' }
+                }
+            }]
+        });
+    
+        window.addEventListener("DOMContentLoaded", () => {
+            // Data for Waste Breakdown by Type Chart
+            let typeLabels = [];
+            let typeSeries = [];
+            let totalWeight = 0;
+            let recyclableWeight = 0;
+    
+            {% for summary in output_summary %}
+            typeLabels.push("{{ summary.type }}");
+            typeSeries.push({{ summary.weight|divide:"1000"|floatformat:2 }});
+            totalWeight += {{ summary.weight|divide:"1000"|floatformat:2 }};
+            if (!["haz waste", "other waste"].includes("{{ summary.type|lower }}")) {
+                recyclableWeight += {{ summary.weight|divide:"1000"|floatformat:2 }};
+            }
+            {% endfor %}
+    
+            let typeColors = typeLabels.map(type => getColorForWasteType(type));
+    
+            // Render Waste Breakdown by Type Chart
+            renderChartWhenDataIsReady(
+                "type-chart",
+                getChartOptions(typeLabels, typeSeries, typeColors),
+                () => typeSeries.length > 0
+            );
+    
+            // Data for Current Contamination Chart
+            let contaminatedWeight = {{ cumulative_contaminated_weight|divide:"1000"|floatformat:2 }};
+            let totalWeightExGW = {{ cumulative_total_weight_exgw|divide:"1000"|floatformat:2 }};
+            let totalWeightGW = {{ cumulative_total_gw_weight|divide:"1000"|floatformat:2 }};
+            let correctWeightExGW = totalWeightExGW - contaminatedWeight;
+            let contSeries = [contaminatedWeight, correctWeightExGW, totalWeightGW];
+            let contColors = ["#1b1d2b", "#009b9b", "#F0E15D"]; // Dark Blue, Turquoise, Yellow
+    
+            renderChartWhenDataIsReady(
+                "contamination-chart",
+                getChartOptions(["Contaminated", "Correct", "General Waste"], contSeries, contColors),
+                () => contSeries.length > 0
+            );
+    
+            // Data for Potential Recycling Rate Chart
+            let nonRecyclableWeight = totalWeight - recyclableWeight;
+            let potSeries = [recyclableWeight, nonRecyclableWeight];
+            let potColors = ["#aae6e6", "#009b9b"]; // Green, Turquoise
+    
+            renderChartWhenDataIsReady(
+                "potential-chart",
+                getChartOptions(["Recyclable", "Non-Recyclable"], potSeries, potColors),
+                () => potSeries.length > 0
+            );
+    
+            // Render General Waste Recycling Potential Chart
+            const gwRecyclingPotential = {{ gw_recycling_potential }};
+            renderChartWhenDataIsReady(
+                "gw-recycling-potential-chart",
+                getChartOptions(["Recyclables", "Unrecyclable"], [gwRecyclingPotential, 100 - gwRecyclingPotential], ["#aae6e6", "#7E7E7E"]),
+                () => typeof gwRecyclingPotential !== "undefined"
+            );
+    
+            // Aggregate Correct Outputs for Chart
+            let correctOutputsLabels = [];
+            let correctOutputsSeries = [];
+            {% for output in output_summary %}
+            if (!["Haz Waste", "Other Waste"].includes("{{ output.type }}")) {
+                correctOutputsLabels.push("{{ output.type }}");
+                correctOutputsSeries.push({{ output.weight|divide:"1000"|floatformat:2 }});
+            }
+            {% endfor %}
+    
+            renderChartWhenDataIsReady(
+                "correct-outputs-chart",
+                getChartOptions(correctOutputsLabels, correctOutputsSeries, correctOutputsLabels.map(label => getColorForWasteType(label))),
+                () => correctOutputsSeries.length > 0
+            );
+    
+            // Render DMR Recycling Efficiency Chart
+            const dmrCorrectWeight = {{ dmr_correct_weight|divide:"1000"|floatformat:2 }};
+            const dmrTotalWeight = {{ dmr_total_weight|divide:"1000"|floatformat:2 }};
+            renderChartWhenDataIsReady(
+                "dmr-recycling-efficiency-chart",
+                getChartOptions(["Correct", "Incorrect"], [dmrCorrectWeight, dmrTotalWeight - dmrCorrectWeight], ["#009b9b", "#F0E15D"]),
+                () => typeof dmrCorrectWeight !== "undefined"
+            );
+    
+            // Render DMR Contamination Breakdown Chart
+            let dmrContaminationLabels = [];
+            let dmrContaminationSeries = [];
+            {% for item in dmr_contamination_summary %}
+            dmrContaminationLabels.push("{{ item.type }}");
+            dmrContaminationSeries.push({{ item.weight|divide:"1000"|floatformat:2 }});
+            {% endfor %}
+    
+            renderChartWhenDataIsReady(
+                "dmr-contamination-chart",
+                getChartOptions(dmrContaminationLabels, dmrContaminationSeries, dmrContaminationLabels.map(label => getColorForWasteType(label))),
+                () => dmrContaminationSeries.length > 0
+            );
+        });
+    </script>
+    
+
+
+
+
+            </body>

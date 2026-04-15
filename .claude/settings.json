@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py check)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\kozaq\\.claude\\projects\\c--Users-kozaq-OneDrive-Documents-GitHub-FMAudit\\memory"
+    ]
+  }
+}

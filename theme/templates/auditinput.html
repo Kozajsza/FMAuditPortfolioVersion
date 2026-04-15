@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+
+{%block content%}
+{% load static %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+    /* Only needed style is for hiding the radio buttons */
+    .btn-container input[type="radio"]:checked + .btn-label {
+        background-color: #10B981;
+        border-color: #10B981; /* This is the color code for bg-green-500 in Tailwind CSS */
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+        }
+    }
+</style>
+
+
+<div class = "mt-10">
+
+
+<div class="flex items-center justify-center mt-16">
+    
+
+    <form method="post" enctype="multipart/form-data" class="bg-white p-8 rounded-lg shadow-lg  text-center">
+        <div class="items-center justify-center border-b-2 border-slate-700 pb-2 mb-2">
+            <div class = "p-2 text-center align-middle justify-center items-center">
+                <h2 class = "mb-2">Audit <b>{{audit.uniqueRef}}</b> for {{audit.customer}} at {{audit.date}}</h2>
+            </div>
+            <h3 class ="text-xl border-t pt-2 pb-2"> 
+                Add New Container
+            </h3>
+
+        </div>
+        {% csrf_token %}
+        {{ form.audit.as_hidden_input }}
+        <div class="container-type-selector pb-4 border-b-2 border-slate-400">
+            {% for choice in form.container_type %}
+                <div class="btn-container relative inline-block mx-2">
+                    {{ choice.tag }}
+                    <label for="{{ choice.id_for_label }}" class="btn-label block p-4 text-sm border rounded-md border-gray-300 cursor-pointer hover:border-gray-400 transition duration-300">
+                        <!-- Adjusted the image path -->
+                        <img src="{% static 'images/'|add:choice.data.value|add:'.png' %}" alt="{{ choice.choice_label }}" class="w-24"/>
+                        {{ choice.choice_label }}
+                    </label>
+                    <!-- The selected indicator -->
+                    <div class="absolute top-0 right-0 mt-2 mr-2 w-4 h-4 bg-green-500 rounded-full" style="{% if not choice.data.selected %} display:none {% endif %}"></div>
+                </div>
+            {% endfor %}
+        </div>
+        
+
+        <div class="container-stream-selector pt-4 pb-4 border-b-2 border-slate-400 text-sm">
+            {% for choice in form.container_stream %}
+                <div class="btn-container relative inline-block  mx-2">
+                    {{ choice.tag }}
+                    <label for="{{ choice.id_for_label }}" class="flex flex-col items-center btn-label p-3 text-center border rounded-md border-gray-300 cursor-pointer hover:border-gray-400 transition duration-300">
+                        <div class="mb-1">
+                            <img src="{% static 'images/'|add:choice.data.value|add:'.png' %}" alt="{{ choice.choice_label }}" class="w-16"/>
+                        </div>
+                        <div>
+                            {{ choice.choice_label }}
+                        </div>
+                    </label>
+                    
+                    
+                    <div class="absolute top-0 right-0 mt-2 mr-2 w-4 h-4 bg-green-500 rounded-full" style="{% if not choice.data.selected %}display:none{% endif %}"></div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class=" mt-2 mb-4 pb-4 border-b-2 border-slate-400">
+            <h1 class = "mb-2">WEIGHT IN GRAMS</h1>
+            {{ form.weight}}
+        </div>
+    
+        
+        <div class="mb-4 p-4 flex justify-center">
+            
+
+            <input type="file" name="photo" id="id_photo" class="hidden">
+            <input type="file" name="photo2" id="id_photo2" class="hidden">
+            
+            <div class = "hidden">{{form.displayed}}</div> 
+    <!-- Button for taking the 1st photo -->
+    <button data-modal-target="popup-modal" data-photo-field="photo" class="take-photo bg-blue-400 hover:bg-blue-500 text-white p-4 rounded-md ml-4" type="button">
+        Pre-Open Photo
+    </button>
+
+    <!-- Button for taking the 2nd photo -->
+    <button data-modal-target="popup-modal" data-photo-field="photo2" class="take-photo bg-teal-400 hover:bg-green-500 text-white p-4 rounded-md ml-4" type="button">
+        Post-Open Photo
+    </button>
+
+
+              
+              
+        </div>
+        
+        <div id="attachMsg" class="mb-8 pb-4 text-base border-b-2 border-gray-300">
+            <span id="selectedFileName" class="text-sm">Waiting for photo!</span>
+        </div>
+
+        <button type="submit" class="bg-green-500 hover:bg-green-700 text-white p-8 rounded-lg">Continue to Output</button>
+
+  
+
+    
+
+        <div id="popup-modal" tabindex="-1" class="fixed top-32 left-1/4 right-1/4 z-50 hidden overflow-x-hidden overflow-y-auto">
+            <div class="relative w-auto min-w-0 max-w-3xl mx-auto">
+            <div class="relative bg-white rounded-lg shadow">
+                <button type="button" class="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="popup-modal">
+                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>
+                    <span class="sr-only">Close modal</span>
+                </button>
+                <div class="p-6 text-center">
+                    <div class="flex items-center justify-center border-b-2 border-slate-700 pb-4 mb-4">
+                        <h3 class ="text-2xl"> 
+                            Take a Photo
+                        </h3>
+                    </div>
+                    <div id="webcam" class=" bg-gray-200 rounded-md relative">
+                    </div>
+                    <button id="captureButton" type="button" class="mt-4 bg-red-500 hover:bg-red-600 text-white p-4 rounded-md" data-modal-hide="popup-modal">Capture</button>
+                </div>
+            </div>
+        </div>
+    </div>  
+</form>
+</div>
+
+<!-- JS: Require Photo Before Submission -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+        const photo1 = document.getElementById('id_photo');
+        const photo2 = document.getElementById('id_photo2');
+        const buttonSection = document.getElementById('attachMsg');
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'text-red-600 text-sm mt-2';
+        errorMsg.style.display = 'none';
+        errorMsg.textContent = 'Please capture both Pre-Open and Post-Open photos before continuing.';
+        errorMsg.id = 'photoErrorMsg';
+
+        form.addEventListener('submit', function (e) {
+            if (!photo1.files.length || !photo2.files.length) {
+                e.preventDefault();
+                if (!document.getElementById('photoErrorMsg')) {
+                    buttonSection.appendChild(errorMsg);
+                }
+                errorMsg.style.display = 'block';
+                window.scrollTo({ top: buttonSection.offsetTop - 100, behavior: 'smooth' });
+            }
+        });
+    });
+</script>
+
+<!-- JS: Webcam & Photo Capture to WebP -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let currentPhotoField = null;
+        const video = document.createElement('video');
+        const canvas = document.createElement('canvas');
+        const webcamDiv = document.getElementById('webcam');
+
+        document.querySelectorAll('.take-photo').forEach(button => {
+            button.addEventListener('click', function () {
+                let modal = document.getElementById(this.getAttribute('data-modal-target'));
+                modal.classList.remove('hidden');
+                currentPhotoField = this.getAttribute('data-photo-field');
+            });
+        });
+
+        document.querySelectorAll('[data-modal-hide]').forEach(hide => {
+            hide.addEventListener('click', function () {
+                let modalId = hide.getAttribute('data-modal-hide');
+                let modal = document.getElementById(modalId);
+                modal.classList.add('hidden');
+            });
+        });
+
+        navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } })
+            .then(stream => {
+                video.srcObject = stream;
+                video.play();
+                webcamDiv.appendChild(video);
+            })
+            .catch(err => console.error("Webcam error:", err));
+
+        document.getElementById('captureButton').addEventListener('click', function () {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            const dataUrl = canvas.toDataURL('image/webp', 0.8); // ✅ WebP compression
+            const fileInput = document.querySelector(`[name="${currentPhotoField}"]`);
+
+            fetch(dataUrl)
+                .then(res => res.blob())
+                .then(blob => {
+                    const file = new File([blob], `${currentPhotoField}-photo.webp`, { type: 'image/webp' });
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    fileInput.files = dataTransfer.files;
+                    document.getElementById('selectedFileName').textContent = `Photo captured for ${currentPhotoField}`;
+                });
+        });
+    });
+</script>
+{% endblock %}

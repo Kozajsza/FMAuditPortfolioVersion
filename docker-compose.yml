@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./media:/app/media          # Map media files from your local directory
+      - ./staticfiles:/app/staticfiles  # Map collected static files
+    environment:
+      - DEBUG=True  # Optional, you can set DEBUG=False for production

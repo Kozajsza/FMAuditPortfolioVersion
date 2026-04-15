@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex mt-10">
+    <div class="w-1/5">
+        <div class="mt-8 ml-8 p-4 bg-slate-200 rounded-lg shadow-lg text-center align-middle justify-center items-center">
+            <p class="mb-8">Edit Outputs for Audit <b>{{ audit.uniqueRef }}</b></p>
+        </div>
+    </div>
+
+    <div class="w-4/5">
+        <div class="container mx-auto p-10 m-4 mt-10 bg-white rounded-lg w-4/5 shadow-lg">
+            <form method="post">
+                {% csrf_token %}
+                <div class="flex items-center justify-center border-b-2 border-slate-700 pb-4">
+                    <h3 class="text-2xl">Edit Outputs</h3>
+                </div>
+
+                <!-- Container Weight -->
+                <div class="mb-4">
+                    <label for="container_weight" class="block text-lg font-bold mb-2">Container Weight (g)</label>
+                    <input
+                        type="number"
+                        id="container_weight"
+                        name="container_weight"
+                        value="{{ container_weight }}"
+                        class="w-full p-2 border rounded"
+                    >
+                </div>
+
+                <!-- Outputs Table -->
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    {% for choice in output_choices %}
+                    <div class="flex items-center space-x-4">
+                        <label for="weight_{{ choice.type }}" class="w-1/2 text-right font-bold">{{ choice.label }}</label>
+                        <input
+                            type="number"
+                            step="0.1"
+                            id="weight_{{ choice.type }}"
+                            name="weight_{{ choice.type }}"
+                            value="{{ choice.value }}"
+                            class="w-full p-2 border rounded"
+                        >
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end mt-4">
+                    <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+            <a href="{% url 'auditcheck' audit.uniqueRef %}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                Cancel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

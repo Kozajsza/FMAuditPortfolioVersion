@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="flex justify-center mt-10 px-4">
+    <div class="w-full max-w-6xl">
+        <table class="w-full table-auto bg-white border-b rounded-lg shadow-lg">
+            <thead class="text-xl bg-gray-200">
+                <tr>
+                    <th class="text-center px-6 py-3 border-b">Customer</th>
+                    <th class="text-center px-6 py-3 border-b">Date</th>
+                    <th class="text-center px-6 py-3 border-b">Auditor</th>
+                    <th class="text-center px-6 py-3 border-b">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="text-gray-700">
+                {% for audit in audits %}
+                <tr class="hover:bg-gray-100 transition-all duration-300 ease-in-out">
+                    <td class="px-6 py-4 border-b text-center">{{ audit.customer }}</td>
+                    <td class="px-6 py-4 border-b text-center">{{ audit.date }}</td>
+                    <td class="px-6 py-4 border-b text-center">{{ audit.auditor }}</td>
+                    <td class="px-6 py-4 border-b flex flex-wrap justify-center gap-2">
+                        <button 
+                            class="edit-btn px-3 py-2 text-white bg-yellow-400 rounded hover:bg-yellow-500 text-sm flex items-center"
+                            data-url="/newaudit/{{ audit.uniqueRef }}/check/">
+                            ✏️ Edit
+                        </button>
+                        <a href="/newaudit/{{ audit.uniqueRef }}/excel/"
+                           class="px-3 py-2 text-white bg-green-500 rounded hover:bg-green-700 text-sm flex items-center">
+                            📥 Excel
+                        </a>
+                        <a href="/newaudit/{{ audit.uniqueRef }}/summary/"
+                           class="px-3 py-2 text-white bg-indigo-500 rounded hover:bg-indigo-700 text-sm flex items-center">
+                            📄 Report
+                        </a>
+                        <form method="POST" action="{% url 'delete_audit' audit.id %}" class="delete-form">
+                            {% csrf_token %}
+                            <button 
+                                type="button"
+                                class="delete-btn px-3 py-2 text-white bg-red-500 rounded hover:bg-red-700 text-sm flex items-center"
+                                data-form-id="form-{{ audit.id }}">
+                                🗑️ Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="passwordModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 w-96 shadow-xl">
+        <h2 class="text-xl font-semibold mb-4">Enter Admin Password</h2>
+        <input type="password" id="modalPasswordInput" class="w-full border p-2 mb-4" placeholder="Password" autofocus>
+        <div class="flex justify-end gap-2">
+            <button id="cancelModal" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancel</button>
+            <button id="confirmModal" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Confirm</button>
+        </div>
+        <p id="modalError" class="text-red-500 text-sm mt-2 hidden">Incorrect password.</p>
+    </div>
+</div>
+
+<!-- Pass hashed password securely -->
+<script>
+    const ADMIN_PASSWORD_HASH = "{{ admin_password_hash }}";
+
+    let actionUrl = null;
+    let actionType = null;
+    let deleteForm = null;
+
+    async function hashInput(input) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(input);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashHex;
+    }
+
+    document.querySelectorAll('.edit-btn, .delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            actionUrl = btn.dataset.url || null;
+            actionType = btn.classList.contains('edit-btn') ? 'edit' : 'delete';
+            deleteForm = btn.closest('form') || null;
+
+            document.getElementById('modalPasswordInput').value = '';
+            document.getElementById('modalError').classList.add('hidden');
+            document.getElementById('passwordModal').classList.remove('hidden');
+        });
+    });
+
+    document.getElementById('cancelModal').addEventListener('click', () => {
+        document.getElementById('passwordModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmModal').addEventListener('click', async () => {
+        const input = document.getElementById('modalPasswordInput').value;
+        const hashed = await hashInput(input);
+        if (hashed === ADMIN_PASSWORD_HASH) {
+            if (actionType === 'edit') {
+                window.location.href = actionUrl;
+            } else if (actionType === 'delete' && deleteForm) {
+                deleteForm.submit();
+            }
+        } else {
+            document.getElementById('modalError').classList.remove('hidden');
+        }
+    });
+</script>
+
+{% endblock %}

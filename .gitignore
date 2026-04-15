@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+venv/
+env/
+.env
+.venv
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# App media (7GB+ audit photos — backed up separately)
+FMAudit/media/
+
+# Output exports
+output/
+
+# Node
+node_modules/
+
+# Tailwind / CSS build artifacts
+theme/static/css/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Windows shortcuts
+*.lnk
+
+# Ngrok binaries/zips
+ngrok
+ngrok-stable-linux-amd64.zip
+ngrok-stable-linux-amd64.zip.1
+ngrok.sh
+
+# IDE
+.vscode/
+.idea/
+
+# Private audit/feedback docs (not for public repo)
+_FEEDBACK.md
+
+# Misc
+*.sqlite3

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% load static %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+  /* shake animation when overweight */
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+  }
+  .shake { animation: shake 0.6s linear both; }
+</style>
+
+<script>
+  $(document).ready(function () {
+    // Prevent Enter from submitting while typing in any input
+    $(document).on("keydown", "form input", function (event) {
+      if (event.key === "Enter") event.preventDefault();
+    });
+
+    const BAG_BASE = 44; // fixed 44g auto-added by backend
+    const $form = $("#audit-output-form");
+    const containerWeight = parseFloat($form.data("container-weight")) || 0;
+
+    const $assignedEl = $("#assignedSoFar");
+    const $remainingEl = $("#leftInBag");
+    const $panel = $("#smartCounterPanel");
+    const $submit = $("#submitBtn");
+    const $bagNote = $("#bagNote");
+
+    function calc() {
+      let sumEntered = 0;
+      let flexibleEntered = 0;
+
+      // Sum all entered weights
+      $form.find('input[name^="weight_"]').each(function () {
+        const name = $(this).attr("name") || "";
+        const val = parseFloat($(this).val());
+        if (!isNaN(val) && val > 0) {
+          sumEntered += val;
+          if (name.slice(7) === "Flexible Plastics") {
+            flexibleEntered = val;
+          }
+        }
+      });
+
+      // Assigned = user-entered + automatic +44 g flexible plastics
+      const assigned = sumEntered + BAG_BASE;
+
+      // Remaining capacity (can go negative)
+      const remaining = containerWeight - assigned;
+
+      // Update UI
+      $assignedEl.text(Math.max(assigned, 0).toFixed(0) + " g");
+      $remainingEl.text(Math.max(remaining, 0).toFixed(0) + " g");
+
+      $bagNote.text(
+        `Includes automatic ${BAG_BASE} g for Flexible Plastics. ` +
+        (flexibleEntered > 0
+          ? `You also entered ${flexibleEntered.toFixed(0)} g more.`
+          : `No extra Flexible Plastics added by you.`)
+      );
+
+      // Overweight state
+      if (remaining < 0) {
+        $panel
+          .removeClass("bg-emerald-50 border-emerald-300 text-emerald-900")
+          .addClass("bg-red-50 border-red-300 text-red-900 shake");
+        $remainingEl.parent().addClass("text-red-700 font-semibold");
+        $submit.prop("disabled", true).addClass("opacity-60 cursor-not-allowed");
+      } else {
+        $panel
+          .removeClass("bg-red-50 border-red-300 text-red-900 shake")
+          .addClass("bg-emerald-50 border-emerald-300 text-emerald-900");
+        $remainingEl.parent().removeClass("text-red-700 font-semibold");
+        $submit.prop("disabled", false).removeClass("opacity-60 cursor-not-allowed");
+      }
+    }
+
+    // Recalculate whenever inputs change
+    $form.on("input", 'input[name^="weight_"]', calc);
+
+    // Initial calc
+    calc();
+  });
+</script>
+
+<div class="flex mt-16">
+  <div class="w-1/5">
+    <div class="mt-8 ml-8 p-4 bg-slate-200 rounded-lg shadow-lg text-center align-middle justify-center items-center">
+      <p class="mb-8">Audit <b>{{ audit.uniqueRef }}</b> for {{ audit.customer }} at {{ audit.date }}</p>
+      <div class="flex">
+        <div class="bg-white w-fit rounded-lg mb-4 mr-8">
+          <img src="{% static 'images/'|add:container.container_type|add:'.png' %}" alt="{{ choice.choice_label }}" class="w-32"/>
+        </div>
+      </div>
+      <h3 class="text-lg">
+        Auditing {{ container.container_type }} containing {{ container.container_stream }}
+      </h3>
+      <p class="text-xl mt-2">{{ container.weight|floatformat:0 }} grams</p>
+    </div>
+    <div class="mt-8 ml-8 p-4 bg-slate-200 rounded-lg shadow-lg text-center align-middle justify-center items-center">
+      <p class="mb-4 font-bold">Photos</p>
+      <div class="flex-wrap flex">
+        <img src="{{ container.photo.url }}" alt="Container Photo" class="h-32 mt-2 mb-2">
+        <img src="{{ container.photo2.url }}" alt="Container Photo" class="h-32 mt-2 mb-2">
+      </div>
+    </div>
+  </div>
+
+  <div class="w-4/5 mt-2 ml-16 mr-16">
+    <div class="container mx-auto">
+      <!-- Display Existing Outputs -->
+      <ul class="mb-5">
+        {% for output in related_outputs %}
+          <li class="mb-1 bg-white p-2 rounded shadow">{{ output.type }}: {{ output.weight|floatformat:0 }} grams</li>
+        {% endfor %}
+      </ul>
+
+      <!-- SMART COUNTER PANEL (simplified) -->
+      <div id="smartCounterPanel" class="mb-5 border rounded-lg p-4 bg-emerald-50 border-emerald-300 text-emerald-900">
+        <div class="flex items-stretch justify-between gap-6">
+          <!-- BAG WEIGHT -->
+          <div class="flex-1">
+            <div class="text-xs uppercase tracking-wide opacity-70">Bag weight (incl. +44 g flexible plastics)</div>
+            <div id="assignedSoFar" class="text-3xl font-extrabold mt-1">0 g</div>
+            <p class="mt-2 text-xs opacity-80" id="bagNote"></p>
+          </div>
+
+          <div class="w-px bg-emerald-300/50"></div>
+
+          <!-- LEFT IN BAG -->
+          <div class="flex-1 text-right">
+            <div class="text-xs uppercase tracking-wide opacity-70">Left in bag</div>
+            <div id="leftInBag" class="text-3xl font-extrabold mt-1">0 g</div>
+            <p class="mt-2 text-xs opacity-80">Excess will be allocated as <b>Other Waste</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AuditOutput Form -->
+      <form id="audit-output-form"
+            method="post"
+            class="bg-white p-5 rounded shadow-md"
+            data-container-weight="{{ container.weight|floatformat:0 }}">
+        <h1 class="text-2xl font-semibold mb-5">Add Outputs</h1>
+        {% csrf_token %}
+        <div class="flex flex-wrap -mx-2">
+          <div class="w-1/2 px-2">
+            {% for output_type, output_name in output_choices|slice:":7" %}
+              <div class="mb-3">
+                <label for="weight_{{ output_type|slugify }}" class="block text-sm font-medium text-gray-700">{{ output_name }} Weight:</label>
+                <input type="number" step="any" name="weight_{{ output_type }}" id="weight_{{ output_type|slugify }}" class="mt-1 block w-4/5 rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                {% if output_type == "Flexible Plastics" %}
+                  <div class="text-xs text-gray-500 mt-1">+44 g is automatically added for the bag.</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="w-1/2 px-2">
+            {% for output_type, output_name in output_choices|slice:"7:" %}
+              <div class="mb-3">
+                <label for="weight_{{ output_type|slugify }}" class="block text-sm font-medium text-gray-700">{{ output_name }} Weight:</label>
+                <input type="number" step="any" name="weight_{{ output_type }}" id="weight_{{ output_type|slugify }}" class="mt-1 block w-4/5 rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                {% if output_type == "Flexible Plastics" %}
+                  <div class="text-xs text-gray-500 mt-1">+44 g is automatically added for the bag.</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mt-5 w-full flex justify-end">
+          <input id="submitBtn" type="submit" name="submit" value="Submit {{ container.container_type }}" class="p-6 bg-green-500 text-2xl text-white rounded-md hover:bg-green-600">
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
